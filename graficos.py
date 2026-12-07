@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Asesor de Portafolios Inteligentes - gráficos del informe en Word  ·  versión 3.0-A1.4 (Caso TAF Familia Álvarez Segovia)
+Asesor de Portafolios Inteligentes - gráficos del informe en Word  ·  versión 3.0-A1.5 (Caso TAF Familia Álvarez Segovia)
 Curso 012755 Construcción de Portafolios Inteligentes · CENTRUM PUCP
 
 Dibuja, con los mismos datos y funciones de modelo.py, los seis gráficos que el
@@ -20,6 +20,8 @@ Historial:
   3.0  Numeración unificada con el material del curso. Los gráficos son idénticos a la 1.1.
   3.0-A1.0 a A1.4  Adaptación para el Caso TAF Familia Álvarez Segovia: colores y nombres de los
         seis activos nuevos y referencia de pesos iguales con oro.
+  3.0-A1.5  El perfil moderado usa paridad de riesgo jerárquica: su backtest muestra tres curvas
+        (HRP, pesos iguales y S&P 500). Los gráficos no cambian.
 """
 import io                              # io: permite guardar la imagen en la memoria, sin crear archivos en el disco.
 
@@ -36,7 +38,7 @@ import pandas as pd                    # pandas: tablas con fechas.
 import modelo as m                     # Se importa el modelo con el alias m: los gráficos usan sus mismos datos y
                                        # funciones, de modo que las cifras del Word coinciden con las del JSON.
 
-VERSION = "3.0-A1.4"                   # Versión de este archivo.
+VERSION = "3.0-A1.5"                   # Versión de este archivo.
 
 # Colores al estilo TradingView, en código hexadecimal (#RRGGBB: rojo, verde y azul de 00 a ff).
 VERDE, ROJO, AZUL, NARANJA, MORADO, GRIS = "#26a69a", "#ef5350", "#2962ff", "#ff9800", "#7e57c2", "#787b86"
@@ -230,14 +232,15 @@ def graficos(monto, perfil, perdida_maxima_usd=None):
               "Pesos iguales": v_ig / v_ig.iloc[0] * monto,
               "S&P 500": sp_bt / sp_bt.iloc[0] * monto}
                                                              # Las tres curvas se pasan a dólares: todas empiezan en el monto
-                                                             # invertido. En el perfil moderado el método ya es «Pesos
-                                                             # iguales», así que las dos primeras curvas son la misma y el
-                                                             # diccionario guarda una sola.
+                                                             # invertido. Si el método del perfil fuera «Pesos iguales», las
+                                                             # dos primeras curvas serían la misma y el diccionario guardaría
+                                                             # una sola. Desde la Adaptación 1.5 ningún perfil lo usa
+                                                             # (el moderado aplica HRP), así que siempre hay tres curvas.
     fig, ax = _figura(3.8)
     colores = {metodo: AZUL, "Pesos iguales": NARANJA, "S&P 500": GRIS}
                                                              # Azul para el método elegido, naranja y gris para las referencias.
-    if metodo == "Pesos iguales":                            # En el perfil moderado, la línea de pesos iguales es la del
-        colores[metodo] = AZUL                               # método elegido, y por eso va en azul.
+    if metodo == "Pesos iguales":                            # Si el método elegido fuera pesos iguales, esa línea sería la
+        colores[metodo] = AZUL                               # del método elegido y por eso iría en azul.
     for nombre, serie in curvas.items():
         ax.plot(serie.index, serie.values, color=colores.get(nombre, AZUL), linewidth=1.5 if nombre == metodo else 1.0,
                 label=f"{nombre}: {m.usd(serie.iloc[-1])}")

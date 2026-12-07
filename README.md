@@ -1,4 +1,4 @@
-# Asesor de Portafolios Inteligentes · modelo del TAF · v3.0-A1.4 · Caso TAF Familia Álvarez Segovia
+# Asesor de Portafolios Inteligentes · modelo del TAF · v3.0-A1.5 · Caso TAF Familia Álvarez Segovia
 
 Curso 012755 Construcción de Portafolios Inteligentes · CENTRUM PUCP
 
@@ -31,3 +31,4 @@ Prueba local: `uvicorn app:app --reload` y abrir http://127.0.0.1:8000/docs
 | 1.31 | Código comentado línea por línea en app.py, modelo.py (1.1) y graficos.py (1.1); el funcionamiento y las cifras no cambian |
 | 3.0 | Numeración unificada del servidor, modelo.py y graficos.py con el material del curso; el funcionamiento y las cifras no cambian |
 | 3.0-A1.4 | Adaptación para el Caso TAF Familia Álvarez Segovia (Aldo Borrero Rojas y Néstor Calderón Cárdenas, con autorización del docente): activos GOOG, AAPL, UNH, AXP, OXY y GLD; oro en los tres perfiles; seis métodos de reparto; mensajes para empresa o familia; pruebas con los datos del caso (USD 200 000 y pérdida máxima de USD 3 000) |
+| 3.0-A1.5 | El perfil moderado pasa de pesos iguales a paridad de riesgo jerárquica (HRP), que respeta los dos límites de la familia: VaR al 95 % de USD 2 305 (límite USD 3 000) y máxima caída de −21,4 % (límite 33 %). app.py lee bien los montos con coma de miles («USD 200,000» y «USD 3,000») al armar los gráficos desde el texto del informe |
