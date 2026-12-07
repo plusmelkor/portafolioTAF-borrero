@@ -141,7 +141,7 @@ def _parametros_del_texto(texto: str):
     perdida = re.search(r"m[aá]xim[oa] tolerad[oa][^0-9]{0,30}([0-9][0-9 .\u00a0]*[0-9])", texto, re.I)
                                     # Busca «máxima tolerada» (con o sin tilde, en masculino o femenino) y la cifra que sigue.
                                     # Ejemplo: "Pérdida máxima tolerada: USD 2 000" → "2 000".
-    tope = float(re.sub(r"[^0-9]", "", perdida.group(1))) if perdida else None
+    tope = _cifra(perdida.group(1)) if perdida else None
                                     # Se convierte en número; si el informe no la menciona, queda en None.
     return (cifra, perfil.group(1).lower(), tope) if cifra > 0 else None
                                     # Devuelve (monto, perfil, pérdida máxima), el mismo formato de ANALISIS.
