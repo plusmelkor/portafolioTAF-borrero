@@ -98,7 +98,7 @@ CORTE_MUESTRA = "2019-12-31"            # Fecha que divide la historia en dos pa
 # ACCIONES + ORO une las dos listas en una sola.
 PERFILES = {
     "conservador": {"metodo": "Mínima varianza", "activos": ACCIONES + ORO},
-    "moderado": {"metodo": "Pesos iguales", "activos": ACCIONES + ORO},
+    "moderado": {"metodo": "Paridad de riesgo jerárquica", "activos": ACCIONES + ORO},
     "agresivo": {"metodo": "Máximo Sharpe", "activos": ACCIONES + ORO},
 }
 
