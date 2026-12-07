@@ -122,6 +122,13 @@ def _clave_empresa(empresa) -> str:
                                     # Se borra todo lo que no sea letra o número (espacios, puntos, &, ...).
 
 
+def _cifra(t: str) -> float:
+    # Convierte una cifra escrita en el informe en número, con cualquier separador de miles.
+    # Ejemplos: "200,000", "200 000" y "200.000" → 200000.0; "3,000.00" → 3000.0.
+    t = re.sub(r"[.,][0-9]{1,2}$", "", t.strip())  # Quita solo los decimales del final (",50" o ".00").
+    return float(re.sub(r"[^0-9]", "", t))        # Deja solo las cifras y las convierte en número.
+
+
 def _parametros_del_texto(texto: str):
     """Si no hubo análisis previo, lee el monto, el perfil y la pérdida máxima del propio informe."""
     # Plan de respaldo: si el servidor se reinició y olvidó el último análisis, busca los datos en el texto
@@ -135,10 +142,9 @@ def _parametros_del_texto(texto: str):
                                     # \u00a0 es el espacio duro que a veces usa Word entre las cifras.
     if not (perfil and monto):      # Si falta alguno de los dos datos, no se puede continuar.
         return None
-    cifra = float(re.sub(r"[^0-9]", "", monto.group(1).split(",")[0]))
-                                    # Se descarta lo que viene después de una coma (los decimales), se dejan solo las cifras
-                                    # y se convierte en número: "100 000" → 100000.0.
-    perdida = re.search(r"m[aá]xim[oa] tolerad[oa][^0-9]{0,30}([0-9][0-9 .\u00a0]*[0-9])", texto, re.I)
+    cifra = _cifra(monto.group(1))
+                                    # Se convierte en número con _cifra: "200,000" o "200 000" → 200000.0.
+    perdida = re.search(r"m[aá]xim[oa] tolerad[oa][^0-9]{0,30}([0-9][0-9 .,\u00a0]*[0-9])", texto, re.I)
                                     # Busca «máxima tolerada» (con o sin tilde, en masculino o femenino) y la cifra que sigue.
                                     # Ejemplo: "Pérdida máxima tolerada: USD 2 000" → "2 000".
     tope = _cifra(perdida.group(1)) if perdida else None
