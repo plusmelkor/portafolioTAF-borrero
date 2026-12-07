@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Servidor del Asesor de Portafolios Inteligentes - modelo del TAF  ·  versión 3.0-A1.4
+Servidor del Asesor de Portafolios Inteligentes - modelo del TAF  ·  versión 3.0-A1.5
 Recibe los datos que envía el agente de Copilot Studio, llama al modelo y
 devuelve el resultado en JSON. Desde la versión 1.1 también guarda el informe
 que redacta el agente y entrega un enlace para descargarlo como archivo .md;
@@ -8,7 +8,8 @@ desde la versión 1.2 entrega además un segundo enlace con el informe en Word (
 desde la versión 1.3 ese Word trae seis gráficos al estilo TradingView (graficos.py), y
 desde la versión 1.31 cada línea lleva un comentario explicativo (el funcionamiento es idéntico al de la 1.3), y
 desde la versión 3.0 la numeración se unifica con el material del curso (el funcionamiento es idéntico al de la 1.31), y
-la adaptación 3.0-A1.4 es la del Caso TAF Familia Álvarez Segovia (las rutas y el funcionamiento no cambian).
+la adaptación 3.0-A1.4 es la del Caso TAF Familia Álvarez Segovia (las rutas y el funcionamiento no cambian), y
+la 3.0-A1.5 lee bien los montos con coma de miles («USD 200,000») cuando arma los gráficos desde el texto.
 
 Rutas:
   GET  /                  información del servicio
@@ -44,7 +45,7 @@ from docx.shared import Mm, Pt                 # Medidas: milímetros (Mm) y pun
 import graficos                                # Los seis gráficos del informe (graficos.py).
 import modelo                                  # Todo el cálculo financiero (modelo.py).
 
-VERSION_SERVIDOR = "3.0-A1.4"           # Versión del servidor; aparece en / y en /health.
+VERSION_SERVIDOR = "3.0-A1.5"           # Versión del servidor; aparece en / y en /health.
 MAX_INFORMES = 500                      # informes que se conservan en memoria
 LIMA = timezone(timedelta(hours=-5))    # hora de Lima para el nombre del archivo (UTC−5)
 

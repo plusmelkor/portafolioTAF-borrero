@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Asesor de Portafolios Inteligentes - modelo del TAF  ·  versión 3.0-A1.4 (Caso TAF Familia Álvarez Segovia)
+Asesor de Portafolios Inteligentes - modelo del TAF  ·  versión 3.0-A1.5 (Caso TAF Familia Álvarez Segovia)
 Curso 012755 Construcción de Portafolios Inteligentes · CENTRUM PUCP
 
 Este archivo contiene TODO el cálculo financiero. El servidor (app.py) solo
@@ -21,6 +21,9 @@ Historial:
         Néstor Calderón Cárdenas, con autorización del docente): activos GOOG, AAPL, UNH, AXP, OXY y
         GLD; oro en los tres perfiles; seis métodos; mensajes para empresa o familia;
         pruebas con los datos del caso.
+  3.0-A1.5  El perfil moderado pasa de pesos iguales a paridad de riesgo jerárquica (HRP): con pesos
+        iguales superaba los dos límites de la familia (VaR de USD 3 414 frente a USD 3 000 y caída
+        de −42,8 % frente a 33 %); con HRP, VaR de USD 2 305 y caída de −21,4 %.
 """
 # La línea «# -*- coding: utf-8 -*-» declara que el archivo usa la codificación UTF-8,
 # para que las tildes y la letra ñ se lean bien en cualquier computadora.
@@ -46,7 +49,7 @@ from scipy.cluster.hierarchy import linkage, leaves_list
 from scipy.spatial.distance import squareform
                                        # squareform convierte la matriz de distancias en el formato que pide linkage.
 
-VERSION = "3.0-A1.4"                   # Versión del modelo (3.0 del docente, adaptación 1.4 del grupo). Viaja en cada respuesta del servidor y en los pies de
+VERSION = "3.0-A1.5"                   # Versión del modelo (3.0 del docente, adaptación 1.5 del grupo). Viaja en cada respuesta del servidor y en los pies de
                                        # figura del Word, para saber con qué versión se calculó cada informe.
 
 # ----------------------------------------------------------------------------
@@ -88,8 +91,9 @@ CORTE_MUESTRA = "2019-12-31"            # Fecha que divide la historia en dos pa
 #                                                        La varianza es la desviación estándar al cuadrado, así que es
 #                                                        otra forma de medir el riesgo. Puede incluir oro, aunque
 #                                                        el peso que le dé depende de los datos.
-#   Moderado      Pesos iguales     Acciones + oro       Reparte el dinero en partes iguales, 16,7 % en cada activo,
-#                                                        sin optimizar nada. Incluye el oro.
+#   Moderado      Paridad de        Acciones + oro       Agrupa los activos que se mueven parecido y reparte el dinero
+#                 riesgo jerárquica                      dando más a los grupos menos riesgosos (HRP). Desde la
+#                                                        Adaptación 1.5; antes usaba pesos iguales.
 #   Agresivo      Máximo Sharpe     Acciones + oro       Busca los pesos que dan el mayor ratio de Sharpe, es decir, el
 #                                                        mejor rendimiento por unidad de riesgo.
 #
@@ -190,13 +194,15 @@ def minima_varianza(r):
 
 
 def pesos_iguales(r):
-    # Perfil moderado. No optimiza: reparte por igual. Con 6 activos: 16,7 % en cada uno.
+    # No optimiza: reparte por igual. Con 6 activos: 16,7 % en cada uno. Hasta la Adaptación 1.4 era el
+    # método del perfil moderado; ahora sirve de referencia en el backtest y en la prueba fuera de muestra.
     return np.ones(r.shape[1]) / r.shape[1]
 
 
 # ---------------------------------------------------------------------------
 # Métodos agregados en la Adaptación 1.2 (Caso TAF Familia Álvarez Segovia).
-# No los usa ningún perfil: se comparan con los demás en la prueba fuera de muestra.
+# Los tres se comparan con los demás en la prueba fuera de muestra. Desde la Adaptación 1.5,
+# la paridad de riesgo jerárquica es además el método del perfil moderado.
 # ---------------------------------------------------------------------------
 def volatilidad_inversa(r):
     # Da más peso a los activos que se mueven menos. Cada peso es proporcional a 1 / volatilidad.
